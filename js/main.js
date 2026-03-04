@@ -34,9 +34,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (target) {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         // Close mobile menu if open
-        const navLinks = document.querySelector('.nav-links');
         if (window.innerWidth <= 768 && navLinks) {
-          navLinks.style.display = 'none';
+          navLinks.classList.remove('open');
+          if (mobileMenuBtn) mobileMenuBtn.innerHTML = '&#9776;';
         }
       }
     });
@@ -60,20 +60,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const navLinks = document.querySelector('.nav-links');
   if (mobileMenuBtn && navLinks) {
     mobileMenuBtn.addEventListener('click', () => {
-      const isVisible = navLinks.style.display === 'flex';
-      navLinks.style.display = isVisible ? 'none' : 'flex';
-      if (!isVisible) {
-        navLinks.style.flexDirection = 'column';
-        navLinks.style.position = 'absolute';
-        navLinks.style.top = '100%';
-        navLinks.style.left = '0';
-        navLinks.style.right = '0';
-        navLinks.style.background = 'rgba(7,8,12,0.95)';
-        navLinks.style.backdropFilter = 'blur(20px)';
-        navLinks.style.padding = '24px';
-        navLinks.style.borderBottom = '1px solid rgba(99,140,255,0.1)';
-        navLinks.style.gap = '20px';
-      }
+      const isOpen = navLinks.classList.toggle('open');
+      mobileMenuBtn.innerHTML = isOpen ? '&#10005;' : '&#9776;';
     });
   }
 
