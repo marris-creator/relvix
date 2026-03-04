@@ -1,0 +1,6 @@
+RewriteEngine On
+
+# force https + www
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} !^www\.relvix\.org$ [NC]
+RewriteRule ^(.*)$ https://www.relvix.org/$1 [L,R=301]

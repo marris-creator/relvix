@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relvix — AI & Computer Vision Solutions</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-primary: #07080c;
+  --bg-secondary: #0d0f15;
+  --bg-card: rgba(14, 17, 26, 0.7);
+  --card-border: rgba(99, 140, 255, 0.12);
+  --card-border-hover: rgba(99, 140, 255, 0.35);
+  --text-primary: #e8ecf4;
+  --text-secondary: #8892a8;
+  --text-muted: #5a6478;
+  --accent-blue: #638cff;
+  --accent-purple: #a87bff;
+  --accent-cyan: #4be0d0;
+  --accent-gradient: linear-gradient(135deg, #638cff, #a87bff);
+  --glow-blue: rgba(99, 140, 255, 0.15);
+  --glow-purple: rgba(168, 123, 255, 0.12);
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== NOISE OVERLAY ===== */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ===== GLOBAL GLOW ORBS ===== */
+.glow-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  z-index: 0;
+}
+.glow-orb-1 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(99,140,255,0.08), transparent 70%);
+  top: -200px; left: -100px;
+  animation: orbFloat1 20s ease-in-out infinite;
+}
+.glow-orb-2 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(168,123,255,0.06), transparent 70%);
+  bottom: -150px; right: -100px;
+  animation: orbFloat2 25s ease-in-out infinite;
+}
+.glow-orb-3 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(75,224,208,0.05), transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation: orbFloat3 18s ease-in-out infinite;
+}
+
+@keyframes orbFloat1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(80px,60px)} }
+@keyframes orbFloat2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-60px,-80px)} }
+@keyframes orbFloat3 { 0%,100%{transform:translate(-50%,-50%)} 50%{transform:translate(-40%,-60%)} }
+
+/* ===== NAVBAR ===== */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 20px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(20px);
+  background: rgba(7,8,12,0.6);
+  border-bottom: 1px solid rgba(99,140,255,0.06);
+  animation: navSlide 0.8s ease-out;
+}
+@keyframes navSlide { from { transform:translateY(-100%); opacity:0 } to { transform:translateY(0); opacity:1 } }
+
+.logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  position: relative;
+}
+.logo::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0;
+  width: 100%; height: 2px;
+  background: var(--accent-gradient);
+  opacity: 0.4;
+  border-radius: 2px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: color 0.3s, transform 0.3s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0;
+  width: 0; height: 1.5px;
+  background: var(--accent-blue);
+  transition: width 0.3s ease;
+}
+.nav-links a:hover { color: var(--text-primary); }
+.nav-links a:hover::after { width: 100%; }
+
+.nav-cta {
+  padding: 10px 24px;
+  background: var(--accent-gradient);
+  color: #fff !important;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: 0.02em;
+  transition: transform 0.3s, box-shadow 0.3s;
+  text-decoration: none;
+}
+.nav-cta::after { display: none !important; }
+.nav-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(99,140,255,0.3);
+}
+
+/* ===== HERO ===== */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 140px 24px 80px;
+  z-index: 1;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  background: rgba(99,140,255,0.08);
+  border: 1px solid rgba(99,140,255,0.15);
+  border-radius: 40px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--accent-blue);
+  margin-bottom: 32px;
+  animation: fadeUp 0.8s ease-out 0.3s both;
+}
+.hero-badge .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 24px;
+  animation: fadeUp 0.8s ease-out 0.5s both;
+}
+.hero h1 .gradient-text {
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  color: var(--text-secondary);
+  max-width: 600px;
+  line-height: 1.7;
+  font-weight: 300;
+  margin-bottom: 48px;
+  animation: fadeUp 0.8s ease-out 0.7s both;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 16px;
+  animation: fadeUp 0.8s ease-out 0.9s both;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 36px;
+  background: var(--accent-gradient);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+  text-decoration: none;
+}
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(99,140,255,0.35);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 36px;
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid rgba(99,140,255,0.2);
+  border-radius: 12px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+}
+.btn-secondary:hover {
+  border-color: var(--accent-blue);
+  background: rgba(99,140,255,0.06);
+  transform: translateY(-2px);
+}
+
+/* ===== GRID BACKGROUND for Hero ===== */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(99,140,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,140,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, black 30%, transparent 100%);
+  z-index: -1;
+}
+
+/* Hero floating particles */
+.hero-particles {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.particle {
+  position: absolute;
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  opacity: 0.3;
+  animation: particleFloat linear infinite;
+}
+@keyframes particleFloat {
+  0% { transform: translateY(100vh) scale(0); opacity: 0; }
+  10% { opacity: 0.3; }
+  90% { opacity: 0.3; }
+  100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+}
+
+/* ===== STATS BAR ===== */
+.stats-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 80px;
+  padding: 60px 24px;
+  border-top: 1px solid rgba(99,140,255,0.06);
+  border-bottom: 1px solid rgba(99,140,255,0.06);
+}
+.stat-item { text-align: center; }
+.stat-number {
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  font-weight: 800;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.stat-label {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+  font-weight: 400;
+}
+
+/* ===== SECTIONS ===== */
+section {
+  position: relative;
+  z-index: 1;
+  padding: 120px 48px;
+}
+
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--accent-blue);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.section-label .line {
+  width: 24px; height: 1px;
+  background: var(--accent-blue);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+}
+
+.section-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  font-weight: 300;
+  max-width: 580px;
+  line-height: 1.7;
+}
+
+/* ===== SERVICES ===== */
+#services {
+  text-align: center;
+}
+#services .section-subtitle {
+  margin: 0 auto 64px;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.service-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 40px 30px 36px;
+  text-align: left;
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.19,1,0.22,1), border-color 0.4s, box-shadow 0.4s;
+}
+.service-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, var(--glow-blue), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.service-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--card-border-hover);
+  box-shadow: 0 20px 60px rgba(99,140,255,0.08);
+}
+.service-card:hover::before { opacity: 1; }
+
+.service-icon {
+  position: relative;
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  font-size: 1.4rem;
+  transition: transform 0.3s;
+}
+.service-card:hover .service-icon { transform: scale(1.08); }
+
+.service-icon.vision { background: rgba(99,140,255,0.12); color: var(--accent-blue); }
+.service-icon.integration { background: rgba(75,224,208,0.12); color: var(--accent-cyan); }
+.service-icon.agents { background: rgba(168,123,255,0.12); color: var(--accent-purple); }
+.service-icon.custom { background: rgba(255,180,99,0.12); color: #ffb463; }
+
+.service-card h3 {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+}
+.service-card p {
+  position: relative;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  margin-bottom: 20px;
+  font-weight: 300;
+}
+.service-list {
+  position: relative;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.service-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+.service-list li .bullet {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.vision .bullet-color { background: var(--accent-blue); }
+.integration-bullets .bullet-color { background: var(--accent-cyan); }
+.agents-bullets .bullet-color { background: var(--accent-purple); }
+.custom-bullets .bullet-color { background: #ffb463; }
+
+/* ===== ABOUT ===== */
+#about {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  margin-top: 56px;
+}
+.about-visual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 480px;
+}
+.about-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+}
+.about-ring-1 {
+  inset: 0;
+  animation: ringRotate 40s linear infinite;
+}
+.about-ring-2 {
+  inset: 15%;
+  border-color: rgba(168,123,255,0.12);
+  animation: ringRotate 30s linear infinite reverse;
+}
+.about-ring-3 {
+  inset: 30%;
+  border-color: rgba(75,224,208,0.1);
+  animation: ringRotate 20s linear infinite;
+}
+@keyframes ringRotate { to { transform:rotate(360deg) } }
+
+.about-ring-dot {
+  position: absolute;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  top: -5px; left: 50%;
+}
+.about-ring-1 .about-ring-dot { background: var(--accent-blue); box-shadow: 0 0 20px var(--accent-blue); }
+.about-ring-2 .about-ring-dot { background: var(--accent-purple); box-shadow: 0 0 20px var(--accent-purple); }
+.about-ring-3 .about-ring-dot { background: var(--accent-cyan); box-shadow: 0 0 20px var(--accent-cyan); }
+
+.about-center-icon {
+  position: absolute;
+  inset: 38%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(99,140,255,0.06);
+  border: 1px solid rgba(99,140,255,0.12);
+  font-size: 2rem;
+}
+
+.about-text h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  margin-bottom: 16px;
+}
+.about-text p {
+  color: var(--text-secondary);
+  line-height: 1.8;
+  font-weight: 300;
+  margin-bottom: 20px;
+}
+
+.about-features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 32px;
+}
+.about-feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: border-color 0.3s;
+}
+.about-feature:hover { border-color: var(--card-border-hover); }
+.about-feature-icon {
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  background: var(--accent-gradient);
+  flex-shrink: 0;
+}
+
+/* ===== PROCESS / HOW WE WORK ===== */
+#process {
+  max-width: 1280px;
+  margin: 0 auto;
+  text-align: center;
+}
+#process .section-subtitle { margin: 0 auto 64px; }
+
+.process-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+  position: relative;
+}
+.process-steps::before {
+  content: '';
+  position: absolute;
+  top: 44px;
+  left: 12.5%;
+  width: 75%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple), var(--accent-cyan), #ffb463);
+  opacity: 0.2;
+}
+
+.process-step {
+  text-align: center;
+  position: relative;
+}
+.step-number {
+  width: 56px; height: 56px;
+  margin: 0 auto 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1rem;
+  background: var(--bg-card);
+  border: 2px solid var(--card-border);
+  color: var(--accent-blue);
+  position: relative;
+  z-index: 1;
+  transition: all 0.3s;
+}
+.process-step:hover .step-number {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 30px var(--glow-blue);
+  transform: scale(1.1);
+}
+.process-step h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+}
+.process-step p {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* ===== TECH STACK MARQUEE ===== */
+.tech-marquee-section {
+  position: relative;
+  z-index: 1;
+  padding: 80px 0;
+  overflow: hidden;
+  border-top: 1px solid rgba(99,140,255,0.06);
+  border-bottom: 1px solid rgba(99,140,255,0.06);
+}
+.marquee-track {
+  display: flex;
+  gap: 48px;
+  animation: marqueeScroll 30s linear infinite;
+  width: max-content;
+}
+@keyframes marqueeScroll { to { transform: translateX(-50%); } }
+
+.marquee-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  padding: 12px 24px;
+  border: 1px solid rgba(99,140,255,0.08);
+  border-radius: 40px;
+  transition: all 0.3s;
+}
+.marquee-item:hover {
+  color: var(--text-primary);
+  border-color: rgba(99,140,255,0.25);
+  background: rgba(99,140,255,0.04);
+}
+
+/* ===== CONTACT ===== */
+#contact {
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+}
+.contact-card {
+  background: var(--bg-card);
+  border: 1px solid var(--card-border);
+  border-radius: 28px;
+  padding: 64px 56px;
+  margin-top: 48px;
+  position: relative;
+  overflow: hidden;
+}
+.contact-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent-gradient);
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: left;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.form-group label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+}
+.form-group input,
+.form-group textarea,
+.form-group select {
+  padding: 14px 18px;
+  background: rgba(7,8,12,0.6);
+  border: 1px solid rgba(99,140,255,0.1);
+  border-radius: 12px;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(99,140,255,0.1);
+}
+.form-group textarea { resize: vertical; min-height: 120px; }
+.form-group select { cursor: pointer; }
+.form-group select option { background: var(--bg-primary); }
+
+.submit-btn {
+  margin-top: 8px;
+  padding: 18px 40px;
+  background: var(--accent-gradient);
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+  align-self: center;
+}
+.submit-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(99,140,255,0.3);
+}
+
+/* ===== FOOTER ===== */
+footer {
+  position: relative;
+  z-index: 1;
+  padding: 80px 48px 32px;
+  border-top: 1px solid rgba(99,140,255,0.06);
+}
+.footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 48px;
+  max-width: 1280px;
+  margin: 0 auto 60px;
+}
+.footer-brand p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  margin-top: 16px;
+  font-weight: 300;
+  max-width: 300px;
+}
+.footer-col h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 20px;
+}
+.footer-col a {
+  display: block;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.88rem;
+  margin-bottom: 12px;
+  transition: color 0.3s;
+}
+.footer-col a:hover { color: var(--text-primary); }
+
+.footer-bottom {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-top: 32px;
+  border-top: 1px solid rgba(99,140,255,0.06);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.footer-socials {
+  display: flex;
+  gap: 16px;
+}
+.footer-socials a {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(99,140,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: all 0.3s;
+}
+.footer-socials a:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+  background: rgba(99,140,255,0.06);
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s cubic-bezier(0.19,1,0.22,1), transform 0.7s cubic-bezier(0.19,1,0.22,1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ===== CTA BANNER ===== */
+.cta-banner {
+  position: relative;
+  z-index: 1;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+.cta-inner {
+  background: var(--bg-card);
+  border: 1px solid var(--card-border);
+  border-radius: 28px;
+  padding: 72px 56px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta-inner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(99,140,255,0.08), transparent 60%);
+}
+.cta-inner h2 {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+.cta-inner p {
+  position: relative;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  font-weight: 300;
+  margin-bottom: 36px;
+}
+
+/* ===== MOBILE NAV ===== */
+.mobile-menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 8px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .services-grid { grid-template-columns: repeat(2, 1fr); }
+  .process-steps { grid-template-columns: repeat(2, 1fr); }
+  .process-steps::before { display: none; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  nav { padding: 16px 24px; }
+  .nav-links { display: none; }
+  .mobile-menu-btn { display: block; }
+  section { padding: 80px 24px; }
+  .services-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+  .about-grid { grid-template-columns: 1fr; gap: 48px; }
+  .about-visual { max-width: 320px; margin: 0 auto; }
+  .process-steps { grid-template-columns: 1fr; max-width: 360px; margin: 0 auto; }
+  .stats-bar { flex-direction: column; gap: 32px; }
+  .form-row { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr; }
+  .footer-bottom { flex-direction: column; gap: 20px; text-align: center; }
+  .cta-banner { padding: 0 24px; }
+  .cta-inner { padding: 48px 28px; }
+  .contact-card { padding: 40px 28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Glow orbs -->
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+<div class="glow-orb glow-orb-3"></div>
+
+<!-- Navbar -->
+<nav>
+  <div class="logo">Relvix</div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#contact" class="nav-cta">Get Started</a></li>
+  </ul>
+  <button class="mobile-menu-btn" onclick="document.querySelector('.nav-links').style.display = document.querySelector('.nav-links').style.display === 'flex' ? 'none' : 'flex'">☰</button>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-particles" id="particles"></div>
+
+  <div class="hero-badge">
+    <span class="dot"></span>
+    Pioneering AI-Powered Solutions
+  </div>
+
+  <h1>
+    Transform Your Vision<br>
+    With <span class="gradient-text">Intelligent AI</span>
+  </h1>
+
+  <p class="hero-sub">
+    Comprehensive AI and computer vision solutions engineered to accelerate your digital transformation and unlock new possibilities.
+  </p>
+
+  <div class="hero-buttons">
+    <a href="#contact" class="btn-primary">
+      Start Your AI Journey
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <a href="#services" class="btn-secondary">Explore Services</a>
+  </div>
+</section>
+
+
+
+<!-- Services -->
+<section id="services">
+  <div class="section-label reveal"><span class="line"></span>What We Do</div>
+  <h2 class="section-title reveal">Our Services</h2>
+  <p class="section-subtitle reveal">
+    Comprehensive AI and computer vision solutions to accelerate your digital transformation.
+  </p>
+
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-icon vision">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/></svg>
+      </div>
+      <h3>Computer Vision</h3>
+      <p>Advanced image processing, object detection, and visual AI solutions for real-world applications.</p>
+      <ul class="service-list">
+        <li><span class="bullet vision"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:var(--accent-blue);display:block"></span></span> Object Detection & Recognition</li>
+        <li><span class="bullet vision"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:var(--accent-blue);display:block"></span></span> Image Classification</li>
+        <li><span class="bullet vision"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:var(--accent-blue);display:block"></span></span> Real-time Video Analysis</li>
+        <li><span class="bullet vision"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:var(--accent-blue);display:block"></span></span> Custom Vision Models</li>
+      </ul>
+    </div>
+
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-icon integration">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/><path d="M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0z"/></svg>
+      </div>
+      <h3>AI Integration</h3>
+      <p>Seamlessly integrate AI capabilities into your existing systems and workflows.</p>
+      <ul class="service-list integration-bullets">
+        <li><span class="bullet"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:var(--accent-cyan);display:block"></span></span> API Development</li>
+        <li><span class="bullet"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:var(--accent-cyan);display:block"></span></span> Model Deployment</li>
+        <li><span class="bullet"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:var(--accent-cyan);display:block"></span></span> System Integration</li>
+        <li><span class="bullet"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:var(--accent-cyan);display:block"></span></span> Performance Optimization</li>
+      </ul>
+    </div>
+
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-icon agents">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+      </div>
+      <h3>AI Agents</h3>
+      <p>Intelligent agents that automate complex tasks and make autonomous decisions.</p>
+      <ul class="service-list agents-bullets">
+        <li><span class="bullet"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:var(--accent-purple);display:block"></span></span> Conversational AI</li>
+        <li><span class="bullet"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:var(--accent-purple);display:block"></span></span> Autonomous Systems</li>
+        <li><span class="bullet"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:var(--accent-purple);display:block"></span></span> Decision Making</li>
+        <li><span class="bullet"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:var(--accent-purple);display:block"></span></span> Task Automation</li>
+      </ul>
+    </div>
+
+    <div class="service-card reveal reveal-delay-3">
+      <div class="service-icon custom">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <h3>Custom Solutions</h3>
+      <p>Tailored AI solutions designed specifically for your unique business challenges.</p>
+      <ul class="service-list custom-bullets">
+        <li><span class="bullet"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:#ffb463;display:block"></span></span> Consultation & Strategy</li>
+        <li><span class="bullet"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:#ffb463;display:block"></span></span> Proof of Concepts</li>
+        <li><span class="bullet"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:#ffb463;display:block"></span></span> Full-scale Development</li>
+        <li><span class="bullet"><span class="bullet-color" style="width:5px;height:5px;border-radius:50%;background:#ffb463;display:block"></span></span> Ongoing Support</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about">
+  <div class="section-label reveal"><span class="line"></span>Who We Are</div>
+  <h2 class="section-title reveal">About Relvix</h2>
+  <p class="section-subtitle reveal">
+    Pushing the boundaries of what's possible with artificial intelligence.
+  </p>
+
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="about-ring about-ring-1"><div class="about-ring-dot"></div></div>
+      <div class="about-ring about-ring-2"><div class="about-ring-dot"></div></div>
+      <div class="about-ring about-ring-3"><div class="about-ring-dot"></div></div>
+      <div class="about-center-icon">⚡</div>
+    </div>
+
+    <div class="about-text reveal reveal-delay-1">
+      <h3>Engineering Intelligence, Delivering Impact</h3>
+      <p>
+        At Relvix, we combine cutting-edge research with production-grade engineering to build AI systems that create real business value. Our team of researchers and engineers work at the intersection of computer vision, natural language processing, and autonomous systems.
+      </p>
+      <p>
+        We help organizations of all sizes harness the transformative power of AI to streamline operations, enhance decision-making, and unlock entirely new possibilities.
+      </p>
+
+      <div class="about-features">
+        <div class="about-feature"><div class="about-feature-icon"></div>Research-Driven</div>
+        <div class="about-feature"><div class="about-feature-icon"></div>Production-Grade</div>
+        <div class="about-feature"><div class="about-feature-icon"></div>Scalable Systems</div>
+        <div class="about-feature"><div class="about-feature-icon"></div>24/7 Support</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Process -->
+<section id="process">
+  <div class="section-label reveal"><span class="line"></span>How We Work</div>
+  <h2 class="section-title reveal">Our Process</h2>
+  <p class="section-subtitle reveal">
+    A proven methodology that transforms ambitious ideas into production-ready AI solutions.
+  </p>
+
+  <div class="process-steps">
+    <div class="process-step reveal">
+      <div class="step-number">01</div>
+      <h4>Discovery</h4>
+      <p>Deep dive into your business challenges, data landscape, and strategic objectives.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-1">
+      <div class="step-number">02</div>
+      <h4>Design</h4>
+      <p>Architect tailored AI solutions with clear milestones and measurable success criteria.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-2">
+      <div class="step-number">03</div>
+      <h4>Develop</h4>
+      <p>Build, train, and rigorously test models using state-of-the-art frameworks.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-3">
+      <div class="step-number">04</div>
+      <h4>Deploy</h4>
+      <p>Launch to production with monitoring, optimization, and ongoing support.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Tech Marquee -->
+<div class="tech-marquee-section">
+  <div class="marquee-track" id="marquee">
+    <div class="marquee-item">◆ PyTorch</div>
+    <div class="marquee-item">◆ TensorFlow</div>
+    <div class="marquee-item">◆ OpenCV</div>
+    <div class="marquee-item">◆ CUDA</div>
+    <div class="marquee-item">◆ Hugging Face</div>
+    <div class="marquee-item">◆ Kubernetes</div>
+    <div class="marquee-item">◆ AWS SageMaker</div>
+    <div class="marquee-item">◆ ONNX</div>
+    <div class="marquee-item">◆ MLflow</div>
+    <div class="marquee-item">◆ LangChain</div>
+    <div class="marquee-item">◆ FastAPI</div>
+    <div class="marquee-item">◆ Docker</div>
+    <!-- duplicate for seamless scroll -->
+    <div class="marquee-item">◆ PyTorch</div>
+    <div class="marquee-item">◆ TensorFlow</div>
+    <div class="marquee-item">◆ OpenCV</div>
+    <div class="marquee-item">◆ CUDA</div>
+    <div class="marquee-item">◆ Hugging Face</div>
+    <div class="marquee-item">◆ Kubernetes</div>
+    <div class="marquee-item">◆ AWS SageMaker</div>
+    <div class="marquee-item">◆ ONNX</div>
+    <div class="marquee-item">◆ MLflow</div>
+    <div class="marquee-item">◆ LangChain</div>
+    <div class="marquee-item">◆ FastAPI</div>
+    <div class="marquee-item">◆ Docker</div>
+  </div>
+</div>
+
+<!-- CTA Banner -->
+<section style="padding-top: 120px; padding-bottom: 0;">
+  <div class="cta-banner">
+    <div class="cta-inner reveal">
+      <h2>Ready to <span class="gradient-text">Transform</span> Your Business?</h2>
+      <p>Let's build something extraordinary together. Start your AI journey today.</p>
+      <a href="#contact" class="btn-primary">
+        Start Your AI Journey
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="section-label reveal"><span class="line"></span>Get In Touch</div>
+  <h2 class="section-title reveal">Contact Us</h2>
+  <p class="section-subtitle reveal" style="margin:0 auto">
+    Tell us about your project and let's explore what AI can do for you.
+  </p>
+
+  <div class="contact-card reveal">
+    <div class="contact-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" placeholder="John Doe">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="john@company.com">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Company</label>
+          <input type="text" placeholder="Your Company">
+        </div>
+        <div class="form-group">
+          <label>Service Interest</label>
+          <select>
+            <option value="">Select a service</option>
+            <option>Computer Vision</option>
+            <option>AI Integration</option>
+            <option>AI Agents</option>
+            <option>Custom Solutions</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Project Details</label>
+        <textarea placeholder="Tell us about your project, goals, and timeline..."></textarea>
+      </div>
+      <button class="submit-btn">
+        Send Message
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="display:inline;vertical-align:middle;margin-left:8px"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="logo" style="font-size:1.4rem">Relvix</div>
+      <p>Pioneering AI and computer vision solutions that accelerate digital transformation for businesses worldwide.</p>
+      <a href="/cdn-cgi/l/email-protection#254844574c5665574049534c5d0b4a5742" style="display:inline-flex;align-items:center;gap:8px;color:var(--accent-blue);text-decoration:none;font-size:0.9rem;margin-top:12px;transition:color 0.3s">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4L12 13 2 4"/></svg>
+        <span class="__cf_email__" data-cfemail="c5a8a4b7acb685b7a0a9b3acbdebaab7a2">[email&#160;protected]</span>
+      </a>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <a href="#">Computer Vision</a>
+      <a href="#">AI Integration</a>
+      <a href="#">AI Agents</a>
+      <a href="#">Custom Solutions</a>
+    </div>
+
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 Relvix. All rights reserved.</span>
+
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+reveals.forEach(el => observer.observe(el));
+
+
+
+// Hero particles
+const particlesContainer = document.getElementById('particles');
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.animationDuration = (8 + Math.random() * 12) + 's';
+  p.style.animationDelay = (Math.random() * 10) + 's';
+  p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+  const colors = ['var(--accent-blue)', 'var(--accent-purple)', 'var(--accent-cyan)'];
+  p.style.background = colors[Math.floor(Math.random() * 3)];
+  particlesContainer.appendChild(p);
+}
+
+// Smooth scroll for nav links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// Tilt effect on service cards
+document.querySelectorAll('.service-card').forEach(card => {
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.heigh
