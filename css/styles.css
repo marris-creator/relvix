@@ -91,10 +91,10 @@ nav {
 @keyframes navSlide { from { transform:translateY(-100%); opacity:0 } to { transform:translateY(0); opacity:1 } }
 
 .logo {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.6rem;
-  letter-spacing: -0.02em;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 1.85rem;
+  letter-spacing: 0.12em;
   background: var(--accent-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
